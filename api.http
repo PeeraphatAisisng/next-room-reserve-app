@@ -1,0 +1,87 @@
+@baseUrl = http://localhost:3000/api
+
+### 1. POST เพิ่มห้อง
+POST {{baseUrl}}/rooms
+Content-Type: application/json
+
+{
+  "roomCode": "A101",
+  "roomName": "ห้องประชุมเล็ก",
+  "capacity": 8,
+  "location": "ตึก A ชั้น 1"
+}
+
+### 1. POST เพิ่มห้องที่ 2
+POST {{baseUrl}}/rooms
+Content-Type: application/json
+
+{
+  "roomCode": "B201",
+  "roomName": "ห้องประชุมใหญ่",
+  "capacity": 30,
+  "location": "ตึก B ชั้น 2"
+}
+
+### 2. GET รายการห้อง (ค้นหาชื่อห้อง/สถานที่ และกรองความจุขั้นต่ำ)
+GET {{baseUrl}}/rooms?search=ตึก&minCapacity=10
+
+### 3. GET รายละเอียดห้อง
+GET {{baseUrl}}/rooms/1
+
+### 4. PATCH แก้ไขบางฟิลด์ของห้อง
+PATCH {{baseUrl}}/rooms/1
+Content-Type: application/json
+
+{
+  "location": "ตึก A ชั้น 3"
+}
+
+### 5. DELETE ลบห้อง (ได้เฉพาะห้องที่ไม่มีการจอง ไม่งั้นตอบ 409)
+DELETE {{baseUrl}}/rooms/1
+
+### 6. GET การจองของห้อง (from และ to ต้องส่งคู่กัน)
+GET {{baseUrl}}/rooms/1/bookings?from=2026-12-10T00:00:00%2B07:00&to=2026-12-11T00:00:00%2B07:00
+
+### 7. GET ค้นหาห้องว่าง
+GET {{baseUrl}}/rooms/available?startTime=2026-12-10T09:00:00%2B07:00&endTime=2026-12-10T11:00:00%2B07:00&attendeeCount=5
+
+### 8. POST เพิ่มการจอง
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+
+{
+  "roomId": 1,
+  "bookerName": "สมชาย",
+  "purpose": "ประชุมทีม",
+  "startTime": "2026-12-10T09:00:00+07:00",
+  "endTime": "2026-12-10T11:00:00+07:00",
+  "attendeeCount": 6
+}
+
+### 9. GET รายการจอง (ค้นหา กรอง แบ่งหน้า)
+GET {{baseUrl}}/bookings?search=ประชุม&roomId=1&page=1&limit=10
+
+### 10. GET รายละเอียดการจอง
+GET {{baseUrl}}/bookings/1
+
+### 11. PATCH แก้ไขการจอง (ย้ายห้อง/เปลี่ยนเวลา ได้เฉพาะรายการที่ยังไม่เริ่ม)
+PATCH {{baseUrl}}/bookings/1
+Content-Type: application/json
+
+{
+  "roomId": 2,
+  "startTime": "2026-12-10T13:00:00+07:00",
+  "endTime": "2026-12-10T15:00:00+07:00"
+}
+
+### 12. DELETE ยกเลิกการจอง (ได้เฉพาะรายการที่ยังไม่เริ่ม)
+DELETE {{baseUrl}}/bookings/1
+
+### 13. GET การจองที่จะถึงภายใน days วัน (1-30, ค่าเริ่มต้น 7)
+GET {{baseUrl}}/bookings/upcoming?days=7&roomId=1
+
+### 14. GET สรุปจำนวนการจองและชั่วโมงแยกตามห้อง
+GET {{baseUrl}}/bookings/stats?from=2026-12-01T00:00:00%2B07:00&to=2027-01-01T00:00:00%2B07:00
+
+### 15. DELETE ลบประวัติการจองที่สิ้นสุดก่อน before (before ต้องไม่เกินเวลาปัจจุบัน)
+DELETE {{baseUrl}}/bookings/expired?roomId=1&before=2026-12-04T00:00:00%2B07:00

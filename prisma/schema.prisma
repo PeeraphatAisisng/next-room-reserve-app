@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ตาราง Room - ห้องประชุม
+model Room {
+  id        Int       @id @default(autoincrement())
+  roomCode  String    @unique // รหัสห้อง ห้ามว่างและห้ามซ้ำ
+  roomName  String // ชื่อห้อง ห้ามว่าง
+  capacity  Int // จำนวนที่นั่ง เป็นจำนวนเต็มมากกว่า 0
+  location  String    @default("") // สถานที่ตั้ง
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  bookings  Booking[] // ห้องหนึ่งมีการจองได้หลายรายการ
+}
+
+// ตาราง Booking - การจอง
+model Booking {
+  id            Int      @id @default(autoincrement())
+  bookerName    String // ชื่อผู้จอง ห้ามว่าง
+  purpose       String   @default("") // วัตถุประสงค์การใช้งาน
+  startTime     DateTime // วันเวลาเริ่มใช้ห้อง
+  endTime       DateTime // วันเวลาสิ้นสุด
+  attendeeCount Int // จำนวนผู้เข้าร่วม เป็นจำนวนเต็มมากกว่า 0
+  roomId        Int // Foreign key อ้างอิงห้องประชุม
+  room          Room     @relation(fields: [roomId], references: [id])
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([roomId, startTime])
+}
